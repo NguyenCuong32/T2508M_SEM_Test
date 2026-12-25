@@ -1,4 +1,4 @@
-package com.tasc.destination.place;
+package com.tasc.destination.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

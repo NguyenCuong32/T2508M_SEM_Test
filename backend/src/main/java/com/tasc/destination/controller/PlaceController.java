@@ -1,4 +1,7 @@
-package com.tasc.destination.place;
+package com.tasc.destination.controller;
+
+import com.tasc.destination.entity.Place;
+import com.tasc.destination.service.PlaceService;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;

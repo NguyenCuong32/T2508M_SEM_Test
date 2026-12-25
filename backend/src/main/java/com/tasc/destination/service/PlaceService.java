@@ -1,5 +1,6 @@
-package com.tasc.destination.place;
+package com.tasc.destination.service;
 
+import com.tasc.destination.entity.Place;
 import java.util.List;
 
 public interface PlaceService {

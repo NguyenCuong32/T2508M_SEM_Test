@@ -1,5 +1,7 @@
-package com.tasc.destination.place;
+package com.tasc.destination.service;
 
+import com.tasc.destination.entity.Place;
+import com.tasc.destination.repository.PlaceRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
