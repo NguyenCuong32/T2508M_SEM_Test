@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/flight_model.dart';
-import '../models/place_model.dart';
 import '../models/trip_model.dart';
 import '../services/flight_service.dart';
+import '../widgets/booking_sheets.dart';
 
 /// Flights search and booking page backed by `GET /api/flights/getAllFlight`.
 class FlightsPage extends StatefulWidget {
@@ -80,29 +80,10 @@ class _FlightsPageState extends State<FlightsPage> {
   }
 
   void _bookFlight(Flight flight) {
-    final booking = TripBooking(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      place: Place(
-        id: flight.id,
-        name: '${flight.departureCity} → ${flight.arrivalCity}',
-        imageUrl:
-            'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80',
-        rating: 4.8,
-      ),
-      checkInDate: DateTime.now().add(const Duration(days: 3)),
-      guests: 1,
-      category:
-          '${flight.airline} (${flight.flightCode}) • \$${flight.price.toStringAsFixed(0)}',
-    );
-    widget.onBookTrip(booking);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Booked flight ${flight.flightCode} (${flight.departureCity} → ${flight.arrivalCity})!',
-        ),
-        backgroundColor: const Color(0xFF6357CC),
-        behavior: SnackBarBehavior.floating,
-      ),
+    showFlightBookingSheet(
+      context: context,
+      flight: flight,
+      onConfirm: widget.onBookTrip,
     );
   }
 

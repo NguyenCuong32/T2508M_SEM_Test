@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/hotel_model.dart';
-import '../models/place_model.dart';
 import '../models/trip_model.dart';
 import '../services/hotel_service.dart';
+import '../widgets/booking_sheets.dart';
 
 /// Hotels listing page backed by `GET /api/hotels/getAllHotel`.
 class HotelsPage extends StatefulWidget {
@@ -77,25 +77,10 @@ class _HotelsPageState extends State<HotelsPage> {
   }
 
   void _bookHotel(Hotel hotel) {
-    final booking = TripBooking(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      place: Place(
-        id: hotel.id,
-        name: hotel.name,
-        imageUrl: hotel.imageUrl,
-        rating: hotel.rating,
-      ),
-      checkInDate: DateTime.now().add(const Duration(days: 5)),
-      guests: 2,
-      category: 'Hotel • \$${hotel.pricePerNight.toStringAsFixed(0)}/night',
-    );
-    widget.onBookTrip(booking);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Booked ${hotel.name}! Check your Trips tab.'),
-        backgroundColor: const Color(0xFF6357CC),
-        behavior: SnackBarBehavior.floating,
-      ),
+    showHotelBookingSheet(
+      context: context,
+      hotel: hotel,
+      onConfirm: widget.onBookTrip,
     );
   }
 
