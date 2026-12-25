@@ -89,7 +89,7 @@ class HomeBottomNavBar extends StatelessWidget {
 }
 
 class _NavItem {
-  final IconData icon;
+  final FaIconData icon;
   final String label;
 
   const _NavItem({

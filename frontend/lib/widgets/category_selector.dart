@@ -95,7 +95,7 @@ class CategorySelector extends StatelessWidget {
 
 class _CategoryItem {
   final String label;
-  final IconData icon;
+  final FaIconData icon;
   final Color backgroundColor;
   final Color iconColor;
 
