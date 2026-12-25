@@ -1,0 +1,11 @@
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+.env.*
+*.jks
+*.keystore
+*.mv.db
+*.trace.db
+*.tmp
