@@ -1,0 +1,11 @@
+{
+  "name": "TASC Travel",
+  "short_name": "TASC Travel",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#6C5CE7",
+  "theme_color": "#6C5CE7",
+  "description": "TASC Travel Mobile Application",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
