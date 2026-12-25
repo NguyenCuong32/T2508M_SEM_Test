@@ -1,0 +1,61 @@
+[
+  {
+    "id": "hoi-an",
+    "name": "Hội An",
+    "location": "Phố cổ Hội An",
+    "description": "Dạo qua những ngôi nhà tường vàng, ghé một quán nhỏ ven sông Hoài và ngắm phố cổ lên đèn.",
+    "imagePath": "/images/hoi-an.jpg",
+    "categories": [
+      "hotels"
+    ]
+  },
+  {
+    "id": "saigon",
+    "name": "Sài Gòn",
+    "location": "TP. Hồ Chí Minh",
+    "description": "Ghé Nhà thờ Đức Bà, dạo qua Bưu điện Thành phố rồi tìm một quán cà phê trong khu trung tâm.",
+    "imagePath": "/images/saigon.jpg",
+    "categories": [
+      "hotels",
+      "flights"
+    ]
+  },
+  {
+    "id": "da-nang",
+    "name": "Đà Nẵng",
+    "location": "Cầu Rồng",
+    "description": "Dành một buổi sáng ở biển Mỹ Khê và đi dạo dọc sông Hàn khi thành phố lên đèn.",
+    "imagePath": "/images/da-nang.jpg",
+    "categories": [
+      "hotels",
+      "flights"
+    ]
+  },
+  {
+    "id": "ha-long",
+    "name": "Hạ Long",
+    "location": "Quảng Ninh",
+    "description": "Đi thuyền qua những đảo đá vôi và dành thời gian ngắm vịnh từ mặt nước.",
+    "imagePath": "/images/ha-long.jpg",
+    "categories": []
+  },
+  {
+    "id": "da-lat",
+    "name": "Đà Lạt",
+    "location": "Lâm Đồng",
+    "description": "Ngắm sương sớm trên đồi thông, đi bộ quanh hồ Xuân Hương và ghé chợ Đà Lạt.",
+    "imagePath": "/images/da-lat.jpg",
+    "categories": [
+      "hotels",
+      "flights"
+    ]
+  },
+  {
+    "id": "ninh-binh",
+    "name": "Ninh Bình",
+    "location": "Tam Cốc",
+    "description": "Ngồi thuyền trên sông Ngô Đồng, qua cánh đồng lúa và những dãy núi đá vôi.",
+    "imagePath": "/images/ninh-binh.jpg",
+    "categories": []
+  }
+]
