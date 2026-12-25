@@ -1,0 +1,34 @@
+services:
+  api:
+    build:
+      context: ./backend
+    container_name: tasc-travel-api
+    environment:
+      DATABASE_URL: jdbc:postgresql://database:5432/tasc_travel
+      DATABASE_USERNAME: tasc
+      DATABASE_PASSWORD: tasc_dev
+    ports:
+      - "8080:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:16-alpine
+    container_name: tasc-travel-database
+    environment:
+      POSTGRES_DB: tasc_travel
+      POSTGRES_USER: tasc
+      POSTGRES_PASSWORD: tasc_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasc -d tasc_travel"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
