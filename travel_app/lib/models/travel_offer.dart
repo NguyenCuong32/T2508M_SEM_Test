@@ -2,12 +2,15 @@ sealed class TravelOffer {
   const TravelOffer(this.price);
   final int price;
 
-  String get formattedPrice =>
+  String get formattedPrice => formatPrice(price);
+  static String formatPrice(int price) =>
       '${price.toString().replaceAllMapped(RegExp(r"(\d)(?=(\d{3})+$)"), (match) => "${match[1]}.")} ₫';
 }
 
 class Hotel extends TravelOffer {
+  final int id;
   const Hotel(
+    this.id,
     this.name,
     this.city,
     this.image,
@@ -21,46 +24,33 @@ class Hotel extends TravelOffer {
 
 class Flight extends TravelOffer {
   const Flight(
+    this.id,
+    this.code,
+    this.destination,
     this.from,
     this.to,
     this.departure,
     this.arrival,
-    this.duration,
     super.price,
   );
-  final String from, to, departure, arrival, duration;
-}
+  final int id;
+  final String code, destination, from, to, departure, arrival;
+  bool get needsTransfer => destination != to;
+  String get duration {
+    int minutes(String time) =>
+        int.parse(time.substring(0, 2)) * 60 + int.parse(time.substring(3));
+    final elapsed = (minutes(arrival) - minutes(departure)) % 1440;
+    return '${elapsed ~/ 60}h ${(elapsed % 60).toString().padLeft(2, "0")}m';
+  }
 
-const sampleHotels = [
-  Hotel('Lantern House', 'Hoi An', 'hoian.jpg', 'Garden double', 4.8, 950000),
-  Hotel(
-    'Blue Bay Hotel',
-    'Da Nang',
-    'danang.jpg',
-    'Sea view twin',
-    4.6,
-    1250000,
-  ),
-  Hotel(
-    'Pine Hill Lodge',
-    'Da Lat',
-    'dalat.jpg',
-    'Standard double',
-    4.5,
-    720000,
-  ),
-  Hotel(
-    'Palm Cove Resort',
-    'Phu Quoc',
-    'phuquoc.jpg',
-    'Beach bungalow',
-    4.9,
-    1850000,
-  ),
-];
-const sampleFlights = [
-  Flight('Ha Noi', 'Da Nang', '07:15', '08:35', '1h 20m', 1090000),
-  Flight('Sai Gon', 'Phu Quoc', '09:30', '10:30', '1h 00m', 790000),
-  Flight('Da Nang', 'Sai Gon', '13:10', '14:40', '1h 30m', 960000),
-  Flight('Sai Gon', 'Ha Noi', '18:45', '20:55', '2h 10m', 1490000),
-];
+  factory Flight.fromJson(Map<String, dynamic> json, String city) => Flight(
+    json['id'],
+    json['code'],
+    city,
+    json['origin'],
+    json['arrivalCity'],
+    json['departure'],
+    json['arrival'],
+    json['price'],
+  );
+}

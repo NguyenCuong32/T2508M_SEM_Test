@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/travel_offer.dart';
+import 'booking_page.dart';
+import 'flight_booking_page.dart';
 
 const _purple = Color(0xff6455c9);
 const _bold = TextStyle(
@@ -10,8 +12,17 @@ const _bold = TextStyle(
 );
 
 class OffersPage extends StatefulWidget {
-  const OffersPage({super.key, required this.hotels});
+  const OffersPage({
+    super.key,
+    required this.hotels,
+    required this.stays,
+    required this.flights,
+    this.destination,
+  });
   final bool hotels;
+  final List<Hotel> stays;
+  final List<Flight> flights;
+  final String? destination;
   @override
   State<OffersPage> createState() => _OffersPageState();
 }
@@ -21,13 +32,13 @@ class _OffersPageState extends State<OffersPage> {
   @override
   Widget build(BuildContext context) {
     final offers = <TravelOffer>[
-      if (widget.hotels) ...sampleHotels else ...sampleFlights,
+      if (widget.hotels) ...widget.stays else ...widget.flights,
     ];
     if (byPrice) offers.sort((a, b) => a.price.compareTo(b.price));
     return Scaffold(
       backgroundColor: const Color(0xfff7f6fc),
       appBar: AppBar(
-        title: Text(widget.hotels ? 'Hotels' : 'Flights'),
+        title: Text(widget.hotels ? 'Hotels' : widget.destination ?? 'Flights'),
         foregroundColor: Colors.white,
         backgroundColor: _purple,
         surfaceTintColor: Colors.transparent,
@@ -41,8 +52,8 @@ class _OffersPageState extends State<OffersPage> {
                 Expanded(
                   child: Text(
                     widget.hotels
-                        ? '4 stays · 2 guests'
-                        : '4 flights · One way',
+                        ? '${offers.length} stays'
+                        : '${offers.length} flights · One way',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -53,10 +64,12 @@ class _OffersPageState extends State<OffersPage> {
                 ),
               ],
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 4, bottom: 16),
               child: Text(
-                'Sample listings only. Booking unavailable.',
+                widget.hotels
+                    ? 'Tap a hotel to make a demo booking.'
+                    : 'Choose a departure to book a demo ticket.',
                 style: TextStyle(fontSize: 13, color: Color(0xff655f77)),
               ),
             ),
@@ -71,8 +84,19 @@ class _OffersPageState extends State<OffersPage> {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: switch (offer) {
-                  Hotel h => _HotelCard(h),
-                  Flight f => _FlightCard(f),
+                  Hotel h => InkWell(
+                    onTap: () => BookingPage.open(context, [h]),
+                    child: _HotelCard(h),
+                  ),
+                  Flight f => InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => FlightBookingPage(flight: f),
+                      ),
+                    ),
+                    child: _FlightCard(f),
+                  ),
                 },
               ),
           ],
@@ -176,6 +200,15 @@ class _FlightCard extends StatelessWidget {
             stop(flight.to, flight.arrival),
           ],
         ),
+        if (flight.needsTransfer)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              'For ${flight.destination} · Transfer from ${flight.to} not included',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: _purple, fontSize: 13),
+            ),
+          ),
         const Divider(height: 26),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -183,8 +216,8 @@ class _FlightCard extends StatelessWidget {
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Text(
-              'Nonstop',
+            Text(
+              '${flight.code} · Nonstop',
               style: TextStyle(
                 color: Color(0xff087e74),
                 fontWeight: FontWeight.w600,

@@ -22,4 +22,35 @@ class ApiService {
         .map((item) => Place.fromJson(item as Map<String, dynamic>))
         .toList();
   }
+
+  static Future<int> book(Map<String, dynamic> request) =>
+      _submit(request, false);
+  static Future<int> bookFlight(Map<String, dynamic> request) =>
+      _submit(request, true);
+  static Future<int> _submit(Map<String, dynamic> request, bool flight) async {
+    final endpoint = flight ? "flight-bookings" : "bookings";
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/api/$endpoint'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(request),
+        )
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode == 201) {
+      return jsonDecode(response.body)['id'] as int;
+    }
+    if (response.statusCode == 400) {
+      throw FormatException(
+        flight
+            ? 'Choose a future departure and 1–9 passengers.'
+            : 'Check your travel dates and guest count.',
+      );
+    }
+    if (response.statusCode == 409 || response.statusCode == 404) {
+      throw const FormatException(
+        'Offer details changed. Reopen the app for current prices.',
+      );
+    }
+    throw Exception('HTTP ${response.statusCode}');
+  }
 }

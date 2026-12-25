@@ -9,6 +9,7 @@ import '../widgets/travel_header.dart';
 import '../widgets/travel_navigation.dart';
 
 import 'offers_page.dart';
+import 'booking_page.dart';
 
 const ink = Color(0xff211c37);
 
@@ -96,15 +97,97 @@ class _HomePageState extends State<HomePage> {
     if (i == 1) focus.requestFocus();
   }
 
-  void selectCategory(String label) {
+  Future<void> chooseBooking(Place place) async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                place.name,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: ink,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xfff9dfe0),
+                  child: Icon(Icons.flight_takeoff, color: Color(0xffb73952)),
+                ),
+                title: const Text('Book a flight'),
+                subtitle: Text('${place.flights.length} one-way options'),
+                trailing: const Icon(Icons.chevron_right),
+                enabled: place.flights.isNotEmpty,
+                onTap: () => Navigator.pop(sheet, 'flight'),
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xffeee9ff),
+                  child: Icon(Icons.hotel_outlined, color: Color(0xff6455c9)),
+                ),
+                title: const Text('Book a room'),
+                subtitle: Text('${place.hotels.length} hotels'),
+                trailing: const Icon(Icons.chevron_right),
+                enabled: place.hotels.isNotEmpty,
+                onTap: () => Navigator.pop(sheet, 'hotel'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'hotel') {
+      BookingPage.open(context, place.hotels);
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => OffersPage(
+          hotels: false,
+          stays: const [],
+          flights: place.flights,
+          destination: place.name,
+        ),
+      ),
+    );
+  }
+
+  Future<void> selectCategory(String label) async {
     if (label == 'All') {
       navigate(0);
       return;
     }
     focus.unfocus();
+    final List<Place> places;
+    try {
+      places = await data;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please reload destinations first.')),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => OffersPage(hotels: label == 'Hotels'),
+        builder: (_) => OffersPage(
+          hotels: label == 'Hotels',
+          flights: places.expand((p) => p.flights).toList()
+            ..sort((a, b) => a.id.compareTo(b.id)),
+          stays: places.expand((p) => p.hotels).toList()
+            ..sort((a, b) => a.id.compareTo(b.id)),
+        ),
       ),
     );
   }
@@ -210,11 +293,17 @@ class _HomePageState extends State<HomePage> {
                     itemCount: places.length,
                     itemBuilder: (_, i) {
                       final p = places[i];
-                      return PlaceCard(
-                        place: p,
-                        saved: saved(p),
-                        onSave: () =>
-                            setState(() => favorites[p.id] = !saved(p)),
+                      return GestureDetector(
+                        onTap: () {
+                          focus.unfocus();
+                          chooseBooking(p);
+                        },
+                        child: PlaceCard(
+                          place: p,
+                          saved: saved(p),
+                          onSave: () =>
+                              setState(() => favorites[p.id] = !saved(p)),
+                        ),
                       );
                     },
                   );
