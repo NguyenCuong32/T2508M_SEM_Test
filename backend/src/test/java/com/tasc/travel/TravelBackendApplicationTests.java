@@ -30,5 +30,22 @@ class TravelBackendApplicationTests {
                 .andExpect(jsonPath("$[1].name", is("Sai Gon")))
                 .andExpect(jsonPath("$[1].rating", is(4.5)));
     }
-}
 
+    @Test
+    void getAllHotelReturnsSeededHotels() throws Exception {
+        mockMvc.perform(get("/api/hotels/getAllHotel"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(5)))
+                .andExpect(jsonPath("$[0].name", is("Anantara Hoi An Resort")))
+                .andExpect(jsonPath("$[0].location", is("Hoi An")));
+    }
+
+    @Test
+    void getAllFlightReturnsSeededFlights() throws Exception {
+        mockMvc.perform(get("/api/flights/getAllFlight"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(5)))
+                .andExpect(jsonPath("$[0].airline", is("Vietnam Airlines")))
+                .andExpect(jsonPath("$[0].flightCode", is("VN 213")));
+    }
+}

@@ -5,6 +5,8 @@ import '../models/trip_model.dart';
 import '../services/place_service.dart';
 import '../widgets/category_item.dart';
 import '../widgets/destination_card.dart';
+import 'flights_page.dart';
+import 'hotels_page.dart';
 import 'place_detail_page.dart';
 import 'profile_page.dart';
 import 'search_page.dart';
@@ -22,20 +24,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  static const Set<String> _hotelDestinations = {
-    'hoi an',
-    'da nang',
-    'da lat',
-    'phu quoc',
-  };
-
-  static const Set<String> _flightDestinations = {
-    'sai gon',
-    'da nang',
-    'ha long',
-    'phu quoc',
-  };
-
   late final PlaceService _placeService;
   final TextEditingController _searchController = TextEditingController();
 
@@ -93,20 +81,13 @@ class _HomePageState extends State<HomePage> {
   void _applyFilters() {
     final query = _searchController.text.trim().toLowerCase();
     setState(() {
-      _filteredPlaces = _allPlaces.where((place) {
-        final normalizedName = place.name.toLowerCase();
-        final matchesQuery = query.isEmpty || normalizedName.contains(query);
-        if (!matchesQuery) {
-          return false;
-        }
-        if (_selectedCategory == 'Hotels') {
-          return _hotelDestinations.contains(normalizedName);
-        }
-        if (_selectedCategory == 'Flights') {
-          return _flightDestinations.contains(normalizedName);
-        }
-        return true;
-      }).toList();
+      if (query.isEmpty) {
+        _filteredPlaces = List<Place>.from(_allPlaces);
+      } else {
+        _filteredPlaces = _allPlaces
+            .where((place) => place.name.toLowerCase().contains(query))
+            .toList();
+      }
     });
   }
 
@@ -117,8 +98,28 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _onCategoryTap(String category) {
+    if (category == 'Hotels') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => HotelsPage(onBookTrip: _addTripBooking),
+        ),
+      );
+      return;
+    }
+
+    if (category == 'Flights') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => FlightsPage(onBookTrip: _addTripBooking),
+        ),
+      );
+      return;
+    }
+
+    // "All" resets filters and shows all popular destinations on Home
+    _searchController.clear();
     setState(() {
-      _selectedCategory = category;
+      _selectedCategory = 'All';
     });
     _applyFilters();
   }
