@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../models/place_model.dart';
+import '../models/trip_model.dart';
 import '../services/place_service.dart';
 import '../widgets/category_item.dart';
 import '../widgets/destination_card.dart';
+import 'place_detail_page.dart';
+import 'profile_page.dart';
+import 'search_page.dart';
+import 'trips_page.dart';
 
-/// Main screen of the TASC Travel Mobile App.
+/// Main screen of the TASC Travel Mobile App hosting the Home tab
+/// and bottom navigation across Home, Search, Trips, and Profile.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.placeService});
 
@@ -16,12 +22,26 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  static const Set<String> _hotelDestinations = {
+    'hoi an',
+    'da nang',
+    'da lat',
+    'phu quoc',
+  };
+
+  static const Set<String> _flightDestinations = {
+    'sai gon',
+    'da nang',
+    'ha long',
+    'phu quoc',
+  };
+
   late final PlaceService _placeService;
   final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocusNode = FocusNode();
 
   List<Place> _allPlaces = [];
   List<Place> _filteredPlaces = [];
+  final List<TripBooking> _bookedTrips = [];
   bool _isLoading = true;
   String? _errorMessage;
   int _selectedNavIndex = 0;
@@ -31,15 +51,14 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _placeService = widget.placeService ?? PlaceService();
-    _searchController.addListener(_applySearchFilter);
+    _searchController.addListener(_applyFilters);
     _fetchPlaces();
   }
 
   @override
   void dispose() {
-    _searchController.removeListener(_applySearchFilter);
+    _searchController.removeListener(_applyFilters);
     _searchController.dispose();
-    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -58,8 +77,8 @@ class _HomePageState extends State<HomePage> {
         _allPlaces = places;
         _isLoading = false;
       });
-      _applySearchFilter();
-    } catch (error) {
+      _applyFilters();
+    } catch (_) {
       if (!mounted) {
         return;
       }
@@ -71,16 +90,23 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  void _applySearchFilter() {
+  void _applyFilters() {
     final query = _searchController.text.trim().toLowerCase();
     setState(() {
-      if (query.isEmpty) {
-        _filteredPlaces = List<Place>.from(_allPlaces);
-      } else {
-        _filteredPlaces = _allPlaces
-            .where((place) => place.name.toLowerCase().contains(query))
-            .toList();
-      }
+      _filteredPlaces = _allPlaces.where((place) {
+        final normalizedName = place.name.toLowerCase();
+        final matchesQuery = query.isEmpty || normalizedName.contains(query);
+        if (!matchesQuery) {
+          return false;
+        }
+        if (_selectedCategory == 'Hotels') {
+          return _hotelDestinations.contains(normalizedName);
+        }
+        if (_selectedCategory == 'Flights') {
+          return _flightDestinations.contains(normalizedName);
+        }
+        return true;
+      }).toList();
     });
   }
 
@@ -94,37 +120,102 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       _selectedCategory = category;
     });
+    _applyFilters();
+  }
+
+  void _addTripBooking(TripBooking booking) {
+    setState(() {
+      _bookedTrips.insert(0, booking);
+    });
+  }
+
+  void _cancelTripBooking(String bookingId) {
+    setState(() {
+      _bookedTrips.removeWhere((trip) => trip.id == bookingId);
+    });
+  }
+
+  void _openPlaceDetail(Place place) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => PlaceDetailPage(
+          place: place,
+          onToggleFavorite: () => _toggleFavorite(place),
+          onBookTrip: _addTripBooking,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final favoritePlaces = _allPlaces
+        .where((place) => place.isFavorite)
+        .toList();
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FC),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: IndexedStack(
+        index: _selectedNavIndex,
         children: [
-          _buildHeaderWithSearchBar(context),
-          const SizedBox(height: 18),
-          _buildCategoriesRow(),
-          const SizedBox(height: 22),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
-              'Popular Destinations',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1F2937),
-              ),
-            ),
+          _buildHomeTab(context),
+          SearchPage(
+            places: _allPlaces,
+            onToggleFavorite: _toggleFavorite,
+            onOpenDetail: _openPlaceDetail,
           ),
-          const SizedBox(height: 14),
-          Expanded(
-            child: _buildDestinationsContent(),
+          TripsPage(
+            favoritePlaces: favoritePlaces,
+            bookedTrips: _bookedTrips,
+            onToggleFavorite: _toggleFavorite,
+            onOpenDetail: _openPlaceDetail,
+            onCancelBooking: _cancelTripBooking,
+            onExploreTap: () {
+              setState(() {
+                _selectedNavIndex = 0;
+              });
+            },
+          ),
+          ProfilePage(
+            totalDestinations: _allPlaces.length,
+            favoriteCount: favoritePlaces.length,
+            bookedTripsCount: _bookedTrips.length,
+            onOpenTrips: () {
+              setState(() {
+                _selectedNavIndex = 2;
+              });
+            },
           ),
         ],
       ),
       bottomNavigationBar: _buildBottomNavigationBar(),
+    );
+  }
+
+  Widget _buildHomeTab(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildHeaderWithSearchBar(context),
+        const SizedBox(height: 18),
+        _buildCategoriesRow(),
+        const SizedBox(height: 22),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: Text(
+            'Popular Destinations',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1F2937),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Expanded(
+          child: _buildDestinationsContent(),
+        ),
+      ],
     );
   }
 
@@ -201,7 +292,6 @@ class _HomePageState extends State<HomePage> {
               ),
               child: TextField(
                 controller: _searchController,
-                focusNode: _searchFocusNode,
                 textInputAction: TextInputAction.search,
                 style: const TextStyle(
                   fontSize: 14,
@@ -333,7 +423,9 @@ class _HomePageState extends State<HomePage> {
     if (_filteredPlaces.isEmpty) {
       return Center(
         child: Text(
-          'No destinations found for "${_searchController.text.trim()}"',
+          _searchController.text.trim().isNotEmpty
+              ? 'No destinations found for "${_searchController.text.trim()}"'
+              : 'No destinations available in $_selectedCategory',
           style: const TextStyle(
             fontSize: 14,
             color: Color(0xFF6B7280),
@@ -362,6 +454,7 @@ class _HomePageState extends State<HomePage> {
           return DestinationCard(
             place: place,
             onToggleFavorite: () => _toggleFavorite(place),
+            onTap: () => _openPlaceDetail(place),
           );
         },
       ),
@@ -402,9 +495,6 @@ class _HomePageState extends State<HomePage> {
                   setState(() {
                     _selectedNavIndex = index;
                   });
-                  if (index == 1) {
-                    _searchFocusNode.requestFocus();
-                  }
                 },
                 behavior: HitTestBehavior.opaque,
                 child: AnimatedContainer(
