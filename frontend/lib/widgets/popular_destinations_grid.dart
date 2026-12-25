@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/place.dart';
 import 'destination_card.dart';
@@ -14,6 +14,7 @@ class PopularDestinationsGrid extends StatelessWidget {
     required this.onRetry,
     required this.onPlaceTap,
     required this.onToggleFavorite,
+    this.scrollController,
   });
 
   final List<Place> places;
@@ -23,6 +24,7 @@ class PopularDestinationsGrid extends StatelessWidget {
   final VoidCallback onRetry;
   final ValueChanged<Place> onPlaceTap;
   final ValueChanged<Place> onToggleFavorite;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +56,7 @@ class PopularDestinationsGrid extends StatelessWidget {
       color: const Color(0xFF6357CC),
       onRefresh: onRefresh,
       child: GridView.builder(
+        controller: scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),

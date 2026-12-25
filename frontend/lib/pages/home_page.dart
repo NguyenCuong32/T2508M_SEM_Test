@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../config/api_config.dart';
 import '../models/place.dart';
@@ -25,6 +25,7 @@ class _HomePageState extends State<HomePage> {
   late final bool _ownsService;
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
+  final ScrollController _gridScrollController = ScrollController();
 
   List<Place> _places = [];
   bool _isLoading = true;
@@ -46,10 +47,17 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _gridScrollController.dispose();
     if (_ownsService) {
       _placeService.dispose();
     }
     super.dispose();
+  }
+
+  void _scrollToTop() {
+    if (_gridScrollController.hasClients) {
+      _gridScrollController.jumpTo(0);
+    }
   }
 
   Future<void> _loadPlaces() async {
@@ -209,6 +217,7 @@ class _HomePageState extends State<HomePage> {
                   isSelected: _selectedCategory == PlaceCategory.hotels,
                   onTap: () {
                     _searchFocusNode.unfocus();
+                    _scrollToTop();
                     setState(() {
                       _selectedCategory = PlaceCategory.hotels;
                     });
@@ -222,6 +231,7 @@ class _HomePageState extends State<HomePage> {
                   isSelected: _selectedCategory == PlaceCategory.flights,
                   onTap: () {
                     _searchFocusNode.unfocus();
+                    _scrollToTop();
                     setState(() {
                       _selectedCategory = PlaceCategory.flights;
                     });
@@ -235,6 +245,7 @@ class _HomePageState extends State<HomePage> {
                   isSelected: _selectedCategory == PlaceCategory.all,
                   onTap: () {
                     _searchFocusNode.unfocus();
+                    _scrollToTop();
                     setState(() {
                       _selectedCategory = PlaceCategory.all;
                     });
@@ -281,6 +292,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 8),
         Expanded(
           child: PopularDestinationsGrid(
+            scrollController: _gridScrollController,
             places: _filteredPlaces,
             isLoading: _isLoading,
             errorMessage: _errorMessage,
